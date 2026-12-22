@@ -1,9 +1,8 @@
-/* Channel Explorer — просмотр базы каналов по форматам, темам и стилям. Интерфейс на русском и английском.
+/* Channel Explorer — просмотр базы каналов по стилям и темам. Интерфейс на русском и английском.
  * Данные: window.CHANNELS_DATA из data/channels.js (собирает merge_and_build.py),
  *         window.EN_TEXT из data/en.js — переводы заметок и тегов (собирает translate.py).
- * Адреса: #/c           — все форматы      #/c/<формат>?s=<стиль>&t=<тема>
- *         #/t           — все темы         #/t/<тема>?f=<формат>&s=<стиль>
- *         #/s           — все стили        #/s/<стиль>?f=<формат>&t=<тема>
+ * Адреса: #/s           — все стили (главная)   #/s/<стиль>?t=<тема>
+ *         #/t           — все темы              #/t/<тема>?s=<стиль>
  *         общие параметры: p=<платформа>, m=yes|no, sort=<поле>
  */
 (function () {
@@ -13,28 +12,13 @@
   const ALL = DATA.channels || [];
   const META = DATA.meta || {};
 
-  // Порядок и цвета форматов (уровень 1 таксономии из README)
-  const CAT_ORDER = [
-    "2D-анимация", "2.5D-анимация", "3D-анимация", "AI-анимация / AI-видео",
-    "Мем-коллаж / PNG-тубер", "Моушн / инфографика", "Нарезки / эдиты",
-    "Ведущий в кадре", "Спорт / реальные кадры", "Живые кадры", "Геймплей / игры", "Другое",
-  ];
-  const CAT_COLORS = ["#2f9e8f", "#7b6cd9", "#e0702f", "#d94f8a", "#c49a00", "#3d8bd9", "#b3202f", "#e58a00", "#0f8fa8", "#14784f", "#5b6bff", "#6b7f86"];
-
   // ---------- язык ----------
   let lang = "en";
   try { lang = localStorage.getItem("lang") || ""; } catch (e) { lang = ""; }
   lang = new URLSearchParams(location.search).get("lang") || lang || (/^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en");
   if (lang !== "ru") lang = "en";
 
-  // Форматы лежат в данных по-русски, стили и темы по-английски. Новое название добавляйте сюда.
-  const FORMAT_EN = {
-    "2D-анимация": "2D animation", "2.5D-анимация": "2.5D animation", "3D-анимация": "3D animation",
-    "AI-анимация / AI-видео": "AI animation / AI video", "Мем-коллаж / PNG-тубер": "Meme collage / PNG-tuber",
-    "Моушн / инфографика": "Motion / infographics", "Нарезки / эдиты": "Clips / edits", "Живые кадры": "Live footage",
-    "Ведущий в кадре": "On-camera host", "Спорт / реальные кадры": "Sports / real footage",
-    "Геймплей / игры": "Gameplay / games", "Другое": "Other",
-  };
+  // Стили и темы лежат в данных по-английски. Новое название добавляйте сюда.
   const RU = {
     "Stickmen": "Стикмены",
     "2D": "2D",
@@ -62,17 +46,16 @@
     "Mythology": "Мифология", "Fiction stories": "Выдуманные истории", "Behind the scenes": "За кадром", "Comics": "Комиксы",
   };
   const EN_TEXT = window.EN_TEXT || {};
-  const tr = (s) => (lang === "en" ? FORMAT_EN[s] || s : RU[s] || s);
+  const tr = (s) => (lang === "en" ? s : RU[s] || s);
   const text = (s) => (lang === "en" ? EN_TEXT[s] || AI_USE[s] || s : s); // заметки, теги, инструменты
   const AI_USE = { "Без ИИ / ручная работа": "No AI / made by hand", "Частично ИИ": "Partly AI", "Полностью ИИ": "Fully AI" };
 
   const TEXT = {
     ru: {
-      format: "Формат", style: "Стиль", topic: "Тема", money: "Монетизация", platform: "Платформа", sort: "Сортировка", all: "Все", reset: "Сбросить",
-      c: "Форматы", t: "Темы", s: "Стили", more: "Подборки", allc: "Все форматы", allt: "Все темы", alls: "Все стили", collections: "Подборки",
-      subc: "{n} разобраны по картинке. Откройте формат, чтобы увидеть каналы.",
+      style: "Стиль", topic: "Тема", money: "Монетизация", platform: "Платформа", sort: "Сортировка", all: "Все", reset: "Сбросить",
+      t: "Темы", s: "Стили", more: "Подборки", allt: "Все темы", alls: "Все стили", collections: "Подборки",
       subt: "О чём ролики. Один канал может быть в двух темах.",
-      subs: "Как выглядят ролики. На каждой плашке кадры из самых просматриваемых видео.",
+      subs: "Как выглядят ролики. Всего {n}, на плашках кадры из самых просматриваемых видео.",
       link3d: "3D-стили крупно", link3dSub: "66 каналов, 17 групп по похожести", linkOut: "Маленькие каналы", linkOutSub: "До 25 тыс. подписчиков, а просмотры стабильно большие",
       channel: ["канал", "канала", "каналов"], view: ["просмотр", "просмотра", "просмотров"], views: "просмотры", subscribers: "подписчики", videos: "видео", created: "создан", topVideo: "топ-видео", last28: "за 28 дней",
       none: "нет данных", fresh: "новый", yes: "монетизирован", maybe: "возможно монетизирован", no: "не монетизирован", grade: "оценка",
@@ -82,7 +65,7 @@
       v7: "Просмотры за 7 дней", v28: "Просмотры за 28 дней", v28old: "Просмотры за 28 дней (старая оценка)", rev: "Доход за 30 дней (оценка)", vps: "Просмотров на подписчика", vpv: "Просмотров на видео",
       s90: "Просмотры Shorts за 90 дней", v90: "Все просмотры за 90 дней", ypp: "Монетизация (оценка)", ys: { yes: "Да", maybe: "Возможно", no: "Нет" },
       tops: "Лучшие видео", untitled: "без названия", place: "Где в базе", look: "Вид", analysis: "Разбор", tier: "Оценка как образца (S лучшая, дальше A, B, C)",
-      score: "Балл возможности", diff: "Сложность производства", repl: "Легко повторить", ai: "ИИ в производстве", vformat: "Формат видео", tools: "Инструменты", income: "На чём зарабатывает",
+      score: "Балл возможности", diff: "Сложность производства", repl: "Легко повторить", ai: "ИИ в производстве", vformat: "Длина роликов", tools: "Инструменты", income: "На чём зарабатывает",
       notes: "Заметки", tags: "Теги", frames: "Кадры из роликов", shots: "Скриншоты профиля", close: "Закрыть", railHide: "Убрать панель", railShow: "Показать панель", search: "Найти канал по имени или @нику", sameStyle: "Все каналы в стиле «{s}»",
       title: "Channel Explorer: база каналов с короткими видео", other: "другой язык",
       tierHint: "Насколько канал хорош как образец для нового канала: молодой, маленький, быстро взлетел, легко повторить. S лучшая, дальше A, B, C. Это не размер: большие старые каналы получают C.",
@@ -91,11 +74,10 @@
       vf: { "Shorts-only": "Только Shorts", "Mostly Shorts": "В основном Shorts", Mixed: "Shorts и длинные видео", "Mostly Long-form": "В основном длинные видео", "Long-form-only": "Только длинные видео", Unknown: "" },
     },
     en: {
-      format: "Format", style: "Style", topic: "Topic", money: "Monetization", platform: "Platform", sort: "Sort", all: "All", reset: "Reset",
-      c: "Formats", t: "Topics", s: "Styles", more: "Collections", allc: "All formats", allt: "All topics", alls: "All styles", collections: "Collections",
-      subc: "{n}, sorted by how they look. Open a format to see its channels.",
+      style: "Style", topic: "Topic", money: "Monetization", platform: "Platform", sort: "Sort", all: "All", reset: "Reset",
+      t: "Topics", s: "Styles", more: "Collections", allt: "All topics", alls: "All styles", collections: "Collections",
       subt: "What the videos are about. One channel can be in two topics.",
-      subs: "How the videos look. Each tile shows frames from the most viewed videos.",
+      subs: "How the videos look. {n} in total, each tile shows frames from the most viewed videos.",
       link3d: "3D styles up close", link3dSub: "66 channels in 17 look-alike groups", linkOut: "Small channels", linkOutSub: "Under 25K subscribers, with steadily high views",
       channel: ["channel", "channels", "channels"], view: ["view", "views", "views"], views: "views", subscribers: "subscribers", videos: "videos", created: "created", topVideo: "top video", last28: "last 28 days",
       none: "no data", fresh: "new", yes: "monetized", maybe: "maybe monetized", no: "not monetized", grade: "grade",
@@ -105,7 +87,7 @@
       v7: "Views, last 7 days", v28: "Views, last 28 days", v28old: "Views, 28 days (older estimate)", rev: "Revenue, 30 days (estimate)", vps: "Views per subscriber", vpv: "Views per video",
       s90: "Shorts views, last 90 days", v90: "All views, last 90 days", ypp: "Monetization (estimate)", ys: { yes: "Yes", maybe: "Maybe", no: "No" },
       tops: "Top videos", untitled: "untitled", place: "Place in the base", look: "Look", analysis: "Analysis", tier: "Grade as a model (S best, then A, B, C)",
-      score: "Opportunity score", diff: "Production difficulty", repl: "Easy to copy", ai: "AI in production", vformat: "Video format", tools: "Tools", income: "Income sources",
+      score: "Opportunity score", diff: "Production difficulty", repl: "Easy to copy", ai: "AI in production", vformat: "Video length", tools: "Tools", income: "Income sources",
       notes: "Notes", tags: "Tags", frames: "Frames from videos", shots: "Profile screenshots", close: "Close", railHide: "Hide the side panel", railShow: "Show the side panel", search: "Find a channel by name or @handle", sameStyle: "All channels in \"{s}\"",
       title: "Channel Explorer: a base of short-video channels", other: "other language",
       tierHint: "How good this channel is as a model for a new channel: young, small, fast breakout, easy to copy. S is best, then A, B, C. It is not size: huge old channels get C.",
@@ -214,22 +196,6 @@
   }
 
   // ---------- данные ----------
-  const catColor = (cat) => {
-    const i = CAT_ORDER.indexOf(cat);
-    return CAT_COLORS[i >= 0 ? i : CAT_COLORS.length - 1];
-  };
-  const cats = (() => {
-    const m = new Map();
-    for (const c of ALL) {
-      if (!m.has(c.main_category)) m.set(c.main_category, []);
-      m.get(c.main_category).push(c);
-    }
-    const names = [...m.keys()].sort((a, b) => {
-      const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
-    });
-    return names.map((name) => ({ name, list: m.get(name), color: catColor(name) }));
-  })();
   const isNew = (c) => c.age_days !== null && c.age_days !== undefined && c.age_days < 180;
   const sum = (list, f) => list.reduce((s, c) => s + (c[f] || 0), 0);
   const topicsOf = (c) => (c.content_topics && c.content_topics.length ? c.content_topics : [c.content_theme]);
@@ -252,7 +218,7 @@
   function matches(c, q) {
     if (!q) return true;
     const words = [c.style_label, ...(c.tags || [])].flatMap((x) => [x, EN_TEXT[x]]);
-    const names = [c.main_category, c.visual_substyle, ...topicsOf(c)].flatMap((x) => [x, FORMAT_EN[x], RU[x]]);
+    const names = [c.visual_substyle, ...topicsOf(c)].flatMap((x) => [x, RU[x]]);
     const hay = [c.name, c.handle, ...words, ...names].filter(Boolean).join(" ").toLowerCase(); // ищет на обоих языках
     return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w.replace(/^@/, "")));
   }
@@ -261,28 +227,26 @@
   const group = (key, f) => countBy(ALL, key).filter(([name]) => name).map(([name]) =>
     ({ name, list: ALL.filter((c) => f(c, name)), color: `hsl(${hue(name)} 55% 45%)` }));
   const GROUPS = {
-    c: cats,
-    t: group("topics", (c, name) => topicsOf(c).includes(name)),
     s: group("visual_substyle", (c, name) => c.visual_substyle === name),
+    t: group("topics", (c, name) => topicsOf(c).includes(name)),
   };
 
   // ---------- адреса ----------
   function parseHash() {
     const [path, qs] = (location.hash.replace(/^#/, "") || "/").split("?");
-    const m = /^\/([cts])(?:\/(.+))?$/.exec(path);
+    const m = /^\/([st])(?:\/(.+))?$/.exec(path);
     let cat = null;
     try { cat = m && m[2] ? decodeURIComponent(m[2]) : null; } catch (e) { /* битый адрес: показываем главную */ }
-    return { kind: m ? m[1] : "c", cat, params: new URLSearchParams(qs || "") };
+    return { kind: m ? m[1] : "s", cat, params: new URLSearchParams(qs || "") };
   }
-  function catHref(cat, params, kind = "c") {
+  function catHref(cat, params, kind = "s") {
     const qs = params && [...params].length ? "?" + params.toString() : "";
     return `#/${kind}/${encodeURIComponent(cat)}${qs}`;
   }
   function setParam(key, value) {
     const { kind, cat, params } = parseHash();
     if (value) params.set(key, value); else params.delete(key);
-    if (key === "f") params.delete("s"); // смена формата сбрасывает стиль и тему
-    if (key === "f" || key === "s") params.delete("t");
+    if (key === "s") params.delete("t"); // смена стиля сбрасывает тему
     history.replaceState(null, "", catHref(cat, params, kind));
     render();
     const again = view.querySelector(`[data-drop="${key}"] summary`);
@@ -313,13 +277,13 @@
         <summary><span class="p-name">${T[k]}</span><span class="p-now"></span><span class="count">${count}</span></summary>
         <div class="p-body">${body}</div>
       </details>`;
-    $("panels").innerHTML = ["c", "t", "s"].map((k) => panel(k, GROUPS[k].length,
-      link(`#/${k}`, T["all" + k], "var(--amber)", k === "c" ? ALL.length : "") +
+    $("panels").innerHTML = ["s", "t"].map((k) => panel(k, GROUPS[k].length,
+      link(`#/${k}`, T["all" + k], "var(--amber)", k === "s" ? ALL.length : "") +
       GROUPS[k].map((g) => link(catHref(g.name, null, k), tr(g.name), g.color, g.list.length)).join(""))).join("") +
       panel("more", EXTRA.length, EXTRA.map(([p, a]) => link(extraHref(p), T[a], "var(--amber)", "")).join(""));
     const ref = date(META.ref_date, dLong);
     $("railFoot").innerHTML = `${ref ? esc(fill(T.asOf, { d: ref })) + "<br>" : ""}${esc(T.credit)}`;
-    $("logo").setAttribute("aria-label", T.allc);
+    $("logo").setAttribute("aria-label", T.alls);
     search.placeholder = T.search;
     search.setAttribute("aria-label", T.search);
     railLabel();
@@ -345,7 +309,7 @@
     ).join("");
   }
 
-  // ---------- главная: форматы, темы или стили ----------
+  // ---------- главная: стили или темы ----------
   function renderHome(kind) {
     markRail(null, kind);
     const q = search.value.trim();
@@ -356,7 +320,7 @@
         <h1>${T["all" + kind]}</h1>
         <p class="sub">${esc(fill(T["sub" + kind], { n: channelsWord(ALL.length) }))}</p>
       </div>
-      <div class="seg">${["c", "t", "s"].map((k) => `<a href="#/${k}" ${k === kind ? 'aria-current="page"' : ""}>${T[k]}<span class="n">${GROUPS[k].length}</span></a>`).join("")}</div></div>
+      <div class="seg">${["s", "t"].map((k) => `<a href="#/${k}" ${k === kind ? 'aria-current="page"' : ""}>${T[k]}<span class="n">${GROUPS[k].length}</span></a>`).join("")}</div></div>
       <div class="cats">${GROUPS[kind].map((k) => tile(k, kind)).join("")}</div>
       <h2 class="more-title">${T.collections}</h2>
       <div class="extras">${EXTRA.map(([p, a, b]) => `<a class="extra" href="${extraHref(p)}"><b>${T[a]}</b><span>${T[b]}</span></a>`).join("")}</div>`;
@@ -377,15 +341,14 @@
     if (!k) { location.hash = `#/${kind}`; return; }
     markRail(k.name, kind);
 
-    const get = (key) => (key === { c: "f", t: "t", s: "s" }[kind] ? "" : params.get(key) || "");
-    const f = get("f"), s = get("s"), t = get("t"), p = get("p");
+    const get = (key) => (key === kind ? "" : params.get(key) || "");
+    const s = get("s"), t = get("t"), p = get("p");
     const m = ["yes", "no"].includes(get("m")) ? get("m") : "";
     const sort = T.sorts[get("sort")] ? get("sort") : "total_views";
     const q = search.value.trim();
     renderCrumbs([{ text: T["all" + kind], href: `#/${kind}` }, { text: tr(k.name) }]);
 
-    const inFormat = k.list.filter((c) => !f || c.main_category === f);
-    const inStyle = inFormat.filter((c) => !s || c.visual_substyle === s);
+    const inStyle = k.list.filter((c) => !s || c.visual_substyle === s);
     const inTopic = inStyle.filter((c) => !t || topicsOf(c).includes(t));
     const inPlat = inTopic.filter((c) => (!p || c.platform === p) && matches(c, q));
     // "maybe" counts as both monetized and not monetized; channels without an estimate only show under All
@@ -402,8 +365,8 @@
         <div class="drop-body${options.some((o) => o[3]) ? " pics" : ""}">${options.map((o) => option(key, o[0] === value, o)).join("")}</div>
       </details>`);
     const facet = (key, label, value, base, by, name = tr) => {
-      // у форматов и стилей в плашке видно по два кадра, у тем и платформ только название
-      const pics = by === "main_category" || by === "visual_substyle";
+      // у стилей в плашке видно по два кадра, у тем и платформ только название
+      const pics = by === "visual_substyle";
       const opts = countBy(base, by).filter(([v]) => v).map(([v, n]) =>
         [v, name(v), n, pics ? groupFrames(base.filter((c) => c[by] === v)).slice(0, 2) : null]);
       return drop(key, label, value, value ? name(value) : T.all, opts.length > 1 || value ? [["", T.all, base.length, pics ? groupFrames(base).slice(0, 2) : null], ...opts] : []);
@@ -416,13 +379,12 @@
         <p class="sub">${channelsWord(list.length)}, ${esc(short(sum(list, "total_views")) || "0")} ${T.view[2]}</p>
       </div></div>
       <div class="drops">
-        ${kind === "c" ? "" : facet("f", T.format, f, k.list, "main_category")}
-        ${kind === "s" ? "" : facet("s", T.style, s, inFormat, "visual_substyle")}
+        ${kind === "s" ? "" : facet("s", T.style, s, k.list, "visual_substyle")}
         ${kind === "t" ? "" : facet("t", T.topic, t, inStyle, "topics")}
         ${drop("m", T.money, m, m ? T["m" + m] : T.all, count("yes") || count("no") ? [["", T.all, inPlat.length], ["yes", T.myes, count("yes")], ["no", T.mno, count("no")]] : [])}
         ${facet("p", T.platform, p, inTopic, "platform", (x) => x)}
         ${drop("sort", T.sort, sort === "total_views" ? "" : sort, T.sorts[sort], Object.entries(T.sorts).map(([v, txt]) => [v === "total_views" ? "" : v, txt]))}
-        ${f || s || t || m || p ? `<a class="btn quiet" href="${catHref(k.name, null, kind)}">${T.reset}</a>` : ""}
+        ${s || t || m || p ? `<a class="btn quiet" href="${catHref(k.name, null, kind)}">${T.reset}</a>` : ""}
       </div>
       ${list.length ? `<div class="cards">${sortList(list, sort).map(card).join("")}</div>` : `<p class="empty">${T.empty}</p>`}`;
     view.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => setParam(b.dataset.k, b.dataset.v)));
@@ -517,7 +479,6 @@
         ${tops.map((v) => `<li><b>${esc(short(v.views) || "")}</b>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title || v.url)}</a>` : `<span>${esc(v.title || T.untitled)}</span>`}</li>`).join("")}
       </ul>`) : ""}
       ${sec(T.place, `<div class="kv">
-        ${kv(T.format, tr(c.main_category))}
         ${kv(T.style, tr(c.visual_substyle))}
         ${kv(T.topic, topicsOf(c).map(tr).join(", "))}
         ${kv(T.look, text(c.style_label))}
