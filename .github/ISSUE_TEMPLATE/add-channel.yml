@@ -1,0 +1,110 @@
+{
+  "name": "Add a channel",
+  "description": "Add a YouTube, TikTok or Instagram channel to the base",
+  "title": "Add channel: ",
+  "body": [
+    {
+      "type": "input",
+      "id": "link",
+      "attributes": {
+        "label": "Channel link",
+        "description": "The channel page, not a video",
+        "placeholder": "https://www.youtube.com/@name"
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "dropdown",
+      "id": "style",
+      "attributes": {
+        "label": "Style",
+        "description": "How its most viewed videos look",
+        "options": [
+          "3D",
+          "Low poly",
+          "Blocky: Roblox / Minecraft",
+          "2D characters in a 3D world",
+          "2D",
+          "Stickmen",
+          "AI",
+          "Meme collage",
+          "Photos with drawn faces",
+          "Infographics / maps",
+          "Engraving / neon collage",
+          "Voiceover over footage",
+          "Voiceover over cartoons / films",
+          "Clips with captions",
+          "Filmed / host on camera",
+          "Parkour background + voiceover",
+          "Gameplay + voiceover"
+        ]
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "dropdown",
+      "id": "topics",
+      "attributes": {
+        "label": "Topics",
+        "description": "1 or 2",
+        "multiple": true,
+        "options": [
+          "Science",
+          "Engineering",
+          "Architecture",
+          "Medicine & body",
+          "History",
+          "War & military",
+          "Crime",
+          "Survival",
+          "Disasters",
+          "Horror",
+          "Mystery",
+          "What if",
+          "True stories",
+          "Loopholes",
+          "Psychology",
+          "Motivation",
+          "Money & business",
+          "Movies & TV",
+          "Superheroes",
+          "Anime",
+          "Gaming",
+          "Sports",
+          "Cars",
+          "Tech & gadgets",
+          "Animals",
+          "Humor",
+          "Life hacks",
+          "Food",
+          "Everyday facts",
+          "Family & life",
+          "Internet culture",
+          "Music",
+          "Mythology",
+          "Fiction stories",
+          "Behind the scenes",
+          "Comics"
+        ]
+      },
+      "validations": {
+        "required": true
+      }
+    },
+    {
+      "type": "textarea",
+      "id": "notes",
+      "attributes": {
+        "label": "Notes",
+        "description": "Why it works, what to copy. This is public."
+      },
+      "validations": {
+        "required": false
+      }
+    }
+  ]
+}
