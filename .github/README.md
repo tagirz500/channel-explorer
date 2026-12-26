@@ -2,45 +2,67 @@
 
 Short-video channels by style and topic: https://tagirz500.github.io/channel-explorer/
 
-## Add a channel
+## AI assistants: how to add a channel
 
-1. Open the form: https://github.com/tagirz500/channel-explorer/issues/new?template=add-channel.yml
-2. Paste the channel link, choose a style and 1 or 2 topics, submit.
+When the user says something like "add this channel and analyse its style", do all of this yourself, up to the published
+result. You need git, Python 3 and a GitHub account with write access to this repository. No API keys.
 
-The request is picked up once a day (or sooner, when the owner updates the base). Numbers and frames of YouTube
-channels are filled in automatically. The request closes itself with a comment when the channel is online, or with
-the reason if it was not added. Only people with write access to this repository can add channels.
+1. Get the repository, or update it if you already have it:
 
-### From an AI assistant or the terminal
+   ```
+   git clone --depth 1 https://github.com/tagirz500/channel-explorer.git
+   git -C channel-explorer pull --ff-only
+   ```
 
-```
-gh issue create -R tagirz500/channel-explorer --title "Add channel: NAME" --body-file request.md
-```
+2. Analyse the channel by its MOST VIEWED videos, not the newest. Open at least 3 of them (sort by Popular). Look at the
+   picture, the first two seconds, how the story is built, the voice, the captions, the music and the pace. Say what makes
+   the videos work and how to repeat them. Write only what you saw; if you could not watch the videos, tell the user.
 
-`request.md` must have exactly these headings. Allowed styles and topics are listed in
-`.github/ISSUE_TEMPLATE/add-channel.yml`.
+3. Write `channel.json` in UTF-8:
 
-```
-### Channel link
+   ```json
+   {
+     "url": "https://www.youtube.com/@name",
+     "visual_substyle": "2D",
+     "content_topics": ["Science", "History"],
+     "style_label": "The look in one short line",
+     "notes": "The breakdown: what the videos look like, why they get views, how to repeat them. Up to 2000 characters.",
+     "tags": ["no voice", "dark humor"],
+     "language": "EN",
+     "top_videos": [
+       {"title": "Video title", "views": 1100000, "url": "https://www.youtube.com/shorts/VIDEO_ID"}
+     ]
+   }
+   ```
 
-https://www.youtube.com/@name
+   - `visual_substyle` and `content_topics` (1 or 2): only from the lists in `.github/ISSUE_TEMPLATE/add-channel.yml`.
+     Take the closest one, never invent a new one.
+   - `language`: `EN`, `RU` or `Other`. `top_videos`: 3 most viewed, they also give the pictures on the card.
+   - YouTube: subscribers, views, number of videos, creation date and avatar are filled in by the script.
+   - TikTok and Instagram: add `name`, `subscribers`, `total_views`, `videos_count` (whole numbers) and `created_date`
+     (`YYYY-MM-DD`) yourself. Leave out what you do not know.
 
-### Style
+4. Publish:
 
-2D
+   ```
+   python add_channel.py channel.json
+   ```
 
-### Topics
+   The script checks everything, commits and pushes to `main`. `Published` at the end means the channel will be on the site
+   in 1-2 minutes. `Not added` or `Not published` says what is wrong: fix it and run again. `--check` tries it without
+   saving. Then open the site and make sure that the channel is there.
 
-Science, History
+The owner's computer refreshes the YouTube numbers and adds an English translation of the notes once a day.
 
-### Notes
+### Without git
 
-Why it works
-```
+Fill in the form: https://github.com/tagirz500/channel-explorer/issues/new?template=add-channel.yml. The request is picked
+up once a day and closes itself with a comment. People without write access cannot add channels.
 
 ## For AI assistants: how to read the base
 
-All channels are in one file, `data/channels.js`. It is JSON after the prefix `window.CHANNELS_DATA = ` and before the
+All channels are in one file, `data/channels.js` (channels added today can still be in `data/added.js`, same format, prefix
+`window.ADDED_CHANNELS = `). It is JSON after the prefix `window.CHANNELS_DATA = ` and before the
 final `;`:
 
 ```python
@@ -64,9 +86,6 @@ Main fields of a channel:
 | `top_videos` | best videos with links, where known |
 | `frames`, `avatar` | pictures, paths from the repository root or full links |
 
-If the user asks you to add a channel: read the lists of styles and topics, look at the channel's MOST VIEWED videos
-(not the newest), choose the closest existing style, then create the request as shown above. Never invent a new style.
-
 ## Rules
 
-Do not edit the files in this repository by hand: they are generated, and the next update replaces them.
+Add channels only with `add_channel.py`. Do not edit other files by hand: they are generated, and the next update replaces them.

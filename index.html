@@ -56,6 +56,8 @@
 
   <!-- data/channels.js is rebuilt every day: load it without the browser cache -->
   <script>document.write('<script src="data/channels.js?v=' + Date.now() + '"><\/script>');</script>
+  <!-- каналы, добавленные прямо на GitHub (add_channel.py); update.py переносит их в channels.js -->
+  <script>document.write('<script src="data/added.js?v=' + Date.now() + '"><\/script>');</script>
   <script src="data/en.js"></script>
   <script src="app.js"></script>
 </body>

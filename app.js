@@ -10,6 +10,8 @@
 
   const DATA = window.CHANNELS_DATA || { meta: {}, channels: [] };
   const ALL = DATA.channels || [];
+  for (const c of window.ADDED_CHANNELS || []) // добавлены прямо на GitHub, в channels.js ещё не перенесены
+    if (c && c.id && !ALL.some((x) => x.id === c.id)) ALL.push({ frames: [], tags: [], top_videos: [], ...c });
   const META = DATA.meta || {};
 
   // ---------- язык ----------
